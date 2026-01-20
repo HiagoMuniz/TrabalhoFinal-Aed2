@@ -4,5 +4,10 @@ Window {
     width: 640
     height: 480
     visible: true
-    title: qsTr("Hello World")
+    color: "transparent"
+    title: qsTr("Trabalho Final")
+
+    AutoComplete{
+        anchors.centerIn: parent
+    }
 }
