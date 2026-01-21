@@ -15,10 +15,14 @@ Column {
 
             wordList.clear()
             for (var i = 0; i < results.length; i++) {
-                wordList.append({ "sugestion": results[i] })
+                wordList.append({
+                    "nodeId": results[i].id,
+                    "sugestion": results[i].text
+                })
             }
         }
     }
+
     ListView {
         id: resultList
         width: parent.width
@@ -28,13 +32,35 @@ Column {
         model: ListModel { id: wordList }
 
         delegate: Rectangle {
-            width: parent.width
-            height: 20
-            color: "transparent"
+            width: ListView.view.width
+            height: 30
+
+            color: mouseArea.pressed ? "#d0d0d0" : "transparent"
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 5
                 text: sugestion
+            }
+
+            MouseArea {
+                id: mouseArea
+                anchors.fill: parent
+
+                onClicked: {
+
+                    var lineItem = wordList.get(index)
+                    var osmId = lineItem.nodeId
+
+                    input.text = sugestion
+
+                    console.log("ID Selecionado: " + osmId)
+
+                    // Aqui você faria: backend.calcularDijkstra(nodeId)
+
+                    wordList.clear()
+                }
             }
         }
     }

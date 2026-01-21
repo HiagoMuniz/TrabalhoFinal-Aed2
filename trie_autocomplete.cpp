@@ -24,6 +24,8 @@ void TrieAutocomplete::freeTrie(Trie* root){
         }
     }
 
+    root->id.~vector<long long>();
+
     free(root);
     return;
 }
@@ -32,7 +34,7 @@ int TrieAutocomplete::createIndex(unsigned char letter){
     return (int) letter;
 }
 
-QStringList TrieAutocomplete::prefixSearch(const QString &prefix){
+QVariantList TrieAutocomplete::prefixSearch(const QString &prefix){
     Trie* temp = root;
 
     std::string stdPrefix = prefix.toStdString();
@@ -41,29 +43,38 @@ QStringList TrieAutocomplete::prefixSearch(const QString &prefix){
     for (int i = 0; i < size; i ++){
          int index = createIndex( ( unsigned char ) stdPrefix[i]);
         if (temp->children[index] == NULL) {
-             return QStringList();
+             return QVariantList();
         }
         temp = temp->children[index];
     }
 
     std::string wordBuilder = stdPrefix;
-    QStringList wordsList;
-    dfsCollectWords(temp, wordBuilder, wordsList);
-    return wordsList;
+    QVariantList wordsIdList;
+    dfsCollectWords(temp, wordBuilder, wordsIdList);
+    return wordsIdList;
 }
 
-void TrieAutocomplete::dfsCollectWords(Trie* root, std::string& currentWord, QStringList& wordList){
+void TrieAutocomplete::dfsCollectWords(Trie* root, std::string& currentWord, QVariantList& wordsIdList){
 
     if (root == NULL) return;
 
     if ( root->isWord ){
-        wordList.append(QString::fromStdString(currentWord));
-    }
+        QVariantMap entry;
+
+        entry["text"] = QString::fromStdString(currentWord);
+
+        if (!root->id.empty()) {
+            entry["id"] = (double)root->id.back();
+        } else {
+            entry["id"] = -1.0;
+        }
+
+        wordsIdList.append(entry);    }
 
     for ( int i = 0; i < ALPHABET_SIZE; i++ ){
         if (root->children[i]){
             currentWord.push_back(root->children[i]->info);
-            dfsCollectWords(root->children[i], currentWord, wordList);
+            dfsCollectWords(root->children[i], currentWord, wordsIdList);
             currentWord.pop_back();
         }
     }
@@ -74,13 +85,14 @@ void TrieAutocomplete::dfsCollectWords(Trie* root, std::string& currentWord, QSt
 Trie* TrieAutocomplete::createNode(const char info){
     Trie* node = (Trie*) calloc(1, sizeof(Trie));
     if ( node ){
-     node->info = info;
-     node->isWord = false;
+        node->info = info;
+        node->isWord = false;
+        new (&node->id) std::vector<long long>();
     }
     return node;
 }
 
-void TrieAutocomplete::insertWord(const QString Qword){
+void TrieAutocomplete::insertWord(const QString Qword, long long id){
     int size = Qword.length();
     Trie *temp = root;
 
@@ -97,6 +109,6 @@ void TrieAutocomplete::insertWord(const QString Qword){
     }
 
     temp->isWord = true;
-
+    temp->id.push_back(id);
     return;
 }
